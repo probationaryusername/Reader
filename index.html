@@ -18,6 +18,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:16px/1.
 [hidden]{display:none!important}
 html,body{position:fixed;inset:0;width:100%;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #bk,.in,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+@supports (height:100dvh){html,body{height:100dvh}}
 #sbg{display:none;position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + 10px);background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none;z-index:200}
 html[data-light="1"] #sbg{display:block}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;transition:transform .12s ease,opacity .12s ease,background .18s ease}
@@ -84,8 +85,8 @@ textarea{height:130px;font:16px ui-monospace,monospace}
 .nb small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:2px}
 .nb.p{background:var(--ac);color:var(--on)}.nb.p small{color:var(--on);opacity:.65}
 #top,#bot{position:absolute;left:0;right:0;z-index:10;display:flex;align-items:center;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s}
-#top{top:0;padding:calc(env(safe-area-inset-top,0px) + 4px) 4px 14px;background:linear-gradient(var(--bg) 55%,transparent);transform:translateY(-110%)}
-#bot{bottom:0;justify-content:space-around;padding:18px 8px calc(env(safe-area-inset-bottom,0px) + 6px);background:linear-gradient(to top,var(--bg) 60%,transparent);transform:translateY(110%)}
+#top{top:0;padding:calc(env(safe-area-inset-top,0px) + 4px) 4px 30px;background:linear-gradient(var(--bg) 70%,transparent);transform:translateY(-110%)}
+#bot{bottom:0;justify-content:space-around;padding:46px 8px max(calc(env(safe-area-inset-bottom,0px) - 12px),10px);background:linear-gradient(to top,var(--bg) 64%,transparent);transform:translateY(110%)}
 #top.show,#bot.show{transform:none;opacity:1;pointer-events:auto}
 #top button{width:44px;height:44px;display:grid;place-items:center}
 #bot button{width:56px;height:48px;display:grid;place-items:center}
@@ -167,7 +168,7 @@ textarea{height:130px;font:16px ui-monospace,monospace}
 <script src="pdf.min.js"></script>
 <script src="pdf.worker.min.js"></script>
 <script>
-const VERSION='2026-12-07b';
+const VERSION='2026-12-07c';
 const $=s=>document.querySelector(s);
 const FONTS={Georgia:'Georgia,serif',Palatino:'Palatino,"Palatino Linotype",serif','New York':'ui-serif,"New York",serif',Charter:'Charter,"Bitstream Charter",serif',Sans:'-apple-system,system-ui,sans-serif'};
 const THEMES={charcoal:['Charcoal','#121212','#e6e6e6'],black:['White on black','#000000','#e8e8e8'],soft:['Soft dark','#18181a','#d4d4d6'],white:['Black on white','#ffffff','#111111'],paper:['Off white','#f6f4ee','#2b2b2b'],sepia:['Sepia','#f4ecd8','#3b2f1e']};
@@ -243,14 +244,22 @@ function toLines(items){
   }).filter(Boolean);
 }
 function clean(pages){
-  const n=pages.length,cnt={};
+  const n=pages.length,cnt={},seen=new Set();
   const key=l=>l.replace(/\d+/g,'#').toLowerCase();
   pages.forEach(p=>new Set([...p.slice(0,3),...p.slice(-3)].map(key)).forEach(k=>cnt[k]=(cnt[k]||0)+1));
   const lim=Math.max(3,n*.3);
+  const roman=/^(?=[ivx])x{0,2}(ix|iv|v?i{0,3})$/i,pnum=/^[-\u2013\u2014\s]*\d+[-\u2013\u2014\s]*$/;
   const phr=S.strip.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'));
   const out=[];
   pages.forEach((p,pi)=>p.forEach((l,i)=>{
-    if((i<3||i>=p.length-3)&&cnt[key(l)]>=lim)return;
+    if(i<3||i>=p.length-3){
+      const k=key(l),c=cnt[k]||0;
+      let drop=c>=lim||(c>=3&&l.length>=4&&l.length<=80&&!/^["\u201C\u2018']/.test(l));
+      if(!drop&&(i<2||i>=p.length-2)&&(roman.test(l.trim())||pnum.test(l)))drop=true;
+      const pn=/^(.*\S)\s+\d+$/.exec(l)||/^\d+\s+(\S.*)$/.exec(l),hasPN=pn&&!/^(chapter|part|book|act)$/i.test(pn[1].trim());
+      if(drop&&c>=3&&!hasPN&&HEAD.test(l.trim())&&!seen.has(k)){seen.add(k);drop=false}
+      if(drop)return;
+    }
     l=l.replace(/(https?:\/\/|www\.)\S+/gi,'');
     phr.forEach(r=>{l=l.replace(r,'')});
     l=l.trim();
@@ -271,33 +280,51 @@ function reflow(L){
   if(b){paras.push(b);pgs.push(bp);pge.push(bq)}
   return [paras,pgs,pge];
 }
-async function imp(file){
-  if(!window.pdfjsLib){alert('PDF engine did not load. Connect to the internet for the first import.');return}
-  const buf=await file.arrayBuffer(),keep=buf.slice(0);
-  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+async function extractBook(pdf,label){
   const pages=[];
   for(let i=1;i<=pdf.numPages;i++){
-    $('#status').textContent=`${file.name}: page ${i} of ${pdf.numPages}`;
+    $('#status').textContent=`${label}: page ${i} of ${pdf.numPages}`;
     const p=await pdf.getPage(i);
     pages.push(toLines((await p.getTextContent()).items));
     if(i%20===0)await new Promise(r=>setTimeout(r));
   }
   const lines=clean(pages),chars=lines.map(x=>x[0]).join('').length;
-  if(chars/pdf.numPages<25){alert(file.name+' has no readable text layer, so it looks like a pure image scan. OCR is not available in this version.');return}
-  const rf=reflow(lines),id=Date.now()+Math.random().toString(36).slice(2,6),mode=S.imp||'list';
-  let paras=rf[0],fxflag=1;
-  if(mode==='list'){paras=fixAll(paras)[0];fxflag=window.LIG?1:0}
+  if(chars/pdf.numPages<25)return null;
+  const rf=reflow(lines),mode=S.imp||'list';
+  let paras=rf[0],fx=1;
+  if(mode==='list'){paras=fixAll(paras)[0];fx=window.LIG?1:0}
   else{
     paras=paras.map(x=>x.replace(/[\uFB00-\uFB06]/g,c=>LGM[c]));
     if(mode==='ocr'){
       wake();
-      try{await repairBook(pdf,paras,rf[1],rf[2],(p,t)=>{$('#status').textContent=file.name+': checking page '+p+' of '+t+' for missing letters'})}
+      try{await repairBook(pdf,paras,rf[1],rf[2],(p,t)=>{$('#status').textContent=label+': checking page '+p+' of '+t+' for missing letters'})}
       catch(e){paras=fixAll(rf[0])[0];toast('OCR files not found, used the word list')}
       unwake();
     }
   }
-  await tx('readwrite',s=>s.put({id,title:file.name.replace(/\.pdf$/i,''),paras,pg:rf[1],pe:rf[2],pos:0,marks:[],added:Date.now(),f:cf,fx:fxflag}));
+  return {paras,pg:rf[1],pe:rf[2],fx};
+}
+async function imp(file){
+  if(!window.pdfjsLib){alert('PDF engine did not load. Connect to the internet for the first import.');return}
+  const buf=await file.arrayBuffer(),keep=buf.slice(0);
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+  const r=await extractBook(pdf,file.name);
+  if(!r){alert(file.name+' has no readable text layer, so it looks like a pure image scan. OCR is not available in this version.');return}
+  const id=Date.now()+Math.random().toString(36).slice(2,6);
+  await tx('readwrite',s=>s.put({id,title:file.name.replace(/\.pdf$/i,''),paras:r.paras,pg:r.pg,pe:r.pe,pos:0,marks:[],added:Date.now(),f:cf,fx:r.fx}));
   try{await txp('readwrite',s=>s.put({id,buf:keep}))}catch(e){}
+}
+async function recleanBook(b){
+  let rec=null;try{rec=await txp('readonly',s=>s.get(b.id))}catch(e){}
+  if(!rec||!rec.buf){alert('This book has no saved original PDF. Delete it and import the PDF again to use this.');return}
+  if(!confirm('Read the saved PDF again and clean it with the latest rules? Bookmarks and chapter edits for this book will be reset.'))return;
+  try{
+    const pdf=await pdfjsLib.getDocument({data:new Uint8Array(rec.buf.slice(0))}).promise;
+    const r=await extractBook(pdf,b.title);pdf.destroy();
+    if(!r){alert('That PDF has no readable text layer.');$('#status').textContent='';return}
+    Object.assign(b,{paras:r.paras,pg:r.pg,pe:r.pe,fx:r.fx,pos:0,marks:[],cp:0,cf:0});delete b.ch;
+    await put(b);$('#status').textContent='';render();toast('Book cleaned again');
+  }catch(e){$('#status').textContent='';alert('Could not read the saved PDF.')}
 }
 
 // ligature repair
@@ -438,6 +465,7 @@ function bookMenu(b){
     btn('Edit title and author',()=>editBook(b)),
     btn('Move to folder',()=>moveSheet(b)),
     btn('Repair letters with OCR',()=>ocrBookMenu(b)),
+    btn('Clean again from saved PDF',()=>recleanBook(b)),
     btn('Delete',()=>{if(confirm('Delete this book and its saved original PDF?'))tx('readwrite',s=>s.delete(b.id)).then(()=>txp('readwrite',s=>s.delete(b.id))).catch(()=>{}).then(showLib)},'danger'),
     btn('Cancel'));
 }
