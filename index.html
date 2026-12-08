@@ -80,7 +80,7 @@ h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.6px}
 textarea{height:130px;font:16px ui-monospace,monospace}
 #reader{position:absolute;inset:0;background:var(--bg);z-index:9}
 #sc{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#bk{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 40px) var(--mx) calc(var(--sb) + 60px);font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);text-align:var(--ta);hyphens:var(--hy);-webkit-hyphens:var(--hy)}
+#bk{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 92px) var(--mx) calc(var(--sb) + 60px);font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);text-align:var(--ta);hyphens:var(--hy);-webkit-hyphens:var(--hy)}
 #bk p{margin:0 0 var(--ps)}#bk h2{font-size:1.45em;line-height:1.25;text-align:left;margin:.15em 0 1.1em;font-weight:700}
 .bt{font:700 16px -apple-system,sans-serif;color:var(--fg);text-align:left}.ba{font:14px -apple-system,sans-serif;color:var(--mut);text-align:left;margin-top:3px}
 .nv{margin-top:40px;font-family:-apple-system,system-ui,sans-serif;font-size:16px;line-height:1.3;text-align:center;border-top:1px solid var(--line);padding-top:28px}
@@ -88,8 +88,8 @@ textarea{height:130px;font:16px ui-monospace,monospace}
 .nb small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:2px}
 .nb.p{background:var(--ac);color:var(--on)}.nb.p small{color:var(--on);opacity:.65}
 #top,#bot{position:absolute;left:0;right:0;z-index:10;display:flex;align-items:center;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s}
-#top{top:0;padding:calc(env(safe-area-inset-top,0px) + 4px) 4px 30px;background:linear-gradient(var(--bg) 70%,transparent);transform:translateY(-110%)}
-#bot{bottom:0;justify-content:space-around;padding:46px 8px max(calc(var(--sb) - 18px),6px);background:linear-gradient(to top,var(--bg) 64%,transparent);transform:translateY(110%)}
+#top{top:0;padding:calc(env(safe-area-inset-top,0px) + 4px) 4px 14px;background:linear-gradient(var(--bg) 82%,transparent);transform:translateY(-110%)}
+#bot{bottom:0;justify-content:space-around;padding:34px 8px max(calc(var(--sb) - 18px),6px);background:linear-gradient(to top,var(--bg) 64%,transparent);transform:translateY(110%)}
 #top.show,#bot.show{transform:none;opacity:1;pointer-events:auto}
 #top button{width:44px;height:44px;display:grid;place-items:center}
 #bot button{width:56px;height:48px;display:grid;place-items:center}
@@ -165,7 +165,7 @@ textarea{height:130px;font:16px ui-monospace,monospace}
 </div>
 <div id="og" hidden><div id="ogb"><button id="ogx"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Reader</span></button><div id="ogt"></div></div><div id="ogs"><div id="ogw"><canvas id="ogc"></canvas><div id="ogh"></div></div></div><div id="ogd"><button id="ogp" aria-label="Previous page"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button id="ogn" aria-label="Next page"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button id="ogm" aria-label="Zoom out"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="ogz" aria-label="Zoom in"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="ogf">Fix page</button></div></div>
 <div id="cm" hidden><div class="oh"><button id="cmx" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ot">Chapters</div><button id="cme" class="txtb">Edit text</button></div><div class="tabs2"><button id="cmt1" class="on">Chapters</button><button id="cmt2">Bookmarks</button></div><div id="cml"></div></div>
-<div id="lk" class="pill" hidden><button id="lk1">Look up</button><button id="lk2">Original</button></div>
+<div id="lk" class="pill" hidden><button id="lk1">Look up</button><button id="lk2">Original</button><button id="lk3">Remove</button></div>
 <div id="ed" class="pill" hidden><span>Editing chapters</span><button id="edx">Done</button></div>
 <div id="sh" hidden><div id="shc"></div></div>
 
@@ -174,7 +174,7 @@ textarea{height:130px;font:16px ui-monospace,monospace}
 <script src="pdf.min.js"></script>
 <script src="pdf.worker.min.js"></script>
 <script>
-const VERSION='2026-12-08a';
+const VERSION='2026-12-08b';
 const $=s=>document.querySelector(s);
 const FONTS={Georgia:'Georgia,serif',Palatino:'Palatino,"Palatino Linotype",serif','New York':'ui-serif,"New York",serif',Charter:'Charter,"Bitstream Charter",serif',Sans:'-apple-system,system-ui,sans-serif'};
 const THEMES={charcoal:['Charcoal','#121212','#e6e6e6'],black:['White on black','#000000','#e8e8e8'],soft:['Soft dark','#18181a','#d4d4d6'],white:['Black on white','#ffffff','#111111'],paper:['Off white','#f6f4ee','#2b2b2b'],sepia:['Sepia','#f4ecd8','#3b2f1e']};
@@ -251,17 +251,18 @@ function toLines(items){
 }
 function clean(pages){
   const n=pages.length,cnt={},seen=new Set();
-  const key=l=>l.replace(/\d+/g,'#').toLowerCase();
-  pages.forEach(p=>new Set([...p.slice(0,3),...p.slice(-3)].map(key)).forEach(k=>cnt[k]=(cnt[k]||0)+1));
+  const key=l=>l.toLowerCase().replace(/[^a-z\s]+/g,'#').replace(/\s+/g,' ').trim(),dom=/\b[a-z0-9-]+\.(com|org|net|info|edu|co\.uk)\b/i;
+  pages.forEach(p=>new Set([...p.slice(0,4),...p.slice(-4)].map(key)).forEach(k=>cnt[k]=(cnt[k]||0)+1));
   const lim=Math.max(3,n*.3);
   const roman=/^(?=[ivx])x{0,2}(ix|iv|v?i{0,3})$/i,pnum=/^[-\u2013\u2014\s]*\d+[-\u2013\u2014\s]*$/;
   const phr=S.strip.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'));
   const out=[];
   pages.forEach((p,pi)=>p.forEach((l,i)=>{
-    if(i<3||i>=p.length-3){
+    if(i<4||i>=p.length-4){
       const k=key(l),c=cnt[k]||0;
       let drop=c>=lim||(c>=3&&l.length>=4&&l.length<=80&&!/^["\u201C\u2018']/.test(l));
       if(!drop&&(i<2||i>=p.length-2)&&(roman.test(l.trim())||pnum.test(l)))drop=true;
+      if(!drop&&dom.test(l)&&l.length<=100)drop=true;
       const pn=/^(.*\S)\s+\d+$/.exec(l)||/^\d+\s+(\S.*)$/.exec(l),hasPN=pn&&!/^(chapter|part|book|act)$/i.test(pn[1].trim());
       if(drop&&c>=3&&!hasPN&&HEAD.test(l.trim())&&!seen.has(k)){seen.add(k);drop=false}
       if(drop)return;
@@ -584,7 +585,7 @@ function renderCh(i,f,anim=true){
   const h=document.createElement('h2');h.textContent=c.t;
   bk.append(t);if(B.au){const a=document.createElement('div');a.className='ba';a.textContent=B.au;bk.append(a)}bk.append(h);
   const fr=document.createDocumentFragment();
-  c.ids.forEach(i=>{const p=document.createElement('p');p.textContent=B.paras[i];p.dataset.i=i;fr.appendChild(p)});
+  c.ids.forEach(i=>{if(!B.paras[i])return;const p=document.createElement('p');p.textContent=B.paras[i];p.dataset.i=i;fr.appendChild(p)});
   bk.appendChild(fr);
   const nv=document.createElement('div');nv.className='nv';
   const mk=(txt,sub,cls,fn)=>{const b=document.createElement('button');b.className='nb '+cls;b.innerHTML='<span></span><small></small>';b.firstChild.textContent=txt;b.lastChild.textContent=sub;b.onclick=fn;nv.appendChild(b)};
@@ -690,6 +691,14 @@ $('#cfile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f||!COVB)return;
   try{COVB.cover=await makeCover(f);await put(COVB);render();toast('Cover updated')}catch(x){alert('Could not read that image.')}
 };
+function screenInfo(){
+  const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(pr);
+  const cs=getComputedStyle(pr),vv=window.visualViewport,st=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  const rows=[['Mode',st?'Home Screen app':'Safari tab'],['Window',innerWidth+' x '+innerHeight],['Screen',screen.width+' x '+screen.height],['Visual viewport',vv?Math.round(vv.width)+' x '+Math.round(vv.height):'n/a'],['Safe area top',cs.paddingTop],['Safe area bottom',cs.paddingBottom],['App version',VERSION]];
+  pr.remove();
+  const p=para(rows.map(r=>r[0]+': '+r[1]).join('\n'));p.style.cssText='white-space:pre-line;color:var(--fg);font-size:16px;line-height:1.7';
+  sheet('Screen info',para('If something looks off, send me a screenshot of this.'),p,btn('Done'));
+}
 // settings tab
 function settingsSheet(){
   const mk=(ic,t,sub,f)=>{const b=document.createElement('button');b.className='sr2';b.innerHTML=ic+'<span><b></b><small></small></span>'+I.chevR;b.querySelector('b').textContent=t;b.querySelector('small').textContent=sub;b.onclick=()=>{closeSheet();f()};return b};
@@ -697,7 +706,8 @@ function settingsSheet(){
     mk(I.palette,'Colors and text','Night and day colors, font, size, spacing',()=>{const d=document.createElement('div');buildSet(d);sheet('Colors and text',d,btn('Done'))}),
     mk(I.upload,'Import and cleanup','Missing letter repair, phrases to remove',cleanupSheet),
     mk(I.save,'Backup and restore','Save your library to Files',backupSheet),
-    mk(I.refresh,'Check for updates','App version '+VERSION,checkUpdate));
+    mk(I.refresh,'Check for updates','App version '+VERSION,checkUpdate),
+    mk(I.gear,'Screen info','For troubleshooting how the app fits your phone',screenInfo));
 }
 $('#tabS').onclick=settingsSheet;
 $('#tabL').onclick=()=>{lf=null;render();$('#lib').scrollTo({top:0,behavior:'smooth'})};
@@ -865,8 +875,10 @@ function repairParas(paras,pg,pe,infos){
 const BASE=new URL('./',location.href).href;
 function loadScript(src){return new Promise((res,rej)=>{if(window.Tesseract)return res();const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>rej(new Error('OCR files missing'));document.head.appendChild(t)})}
 const hasSimd=()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}};
-let OW=null,WL=null;
+let OW=null,WL=null,owT=0;
+function ocrIdle(){clearTimeout(owT);owT=setTimeout(async()=>{if(OW){try{await OW.terminate()}catch(e){}OW=null}},15000)}
 async function ocrWorker(){
+  clearTimeout(owT);
   if(OW)return OW;
   await loadScript(BASE+'ocr.min.js');
   OW=await Tesseract.createWorker('eng',1,{workerPath:BASE+'ocr-worker.min.js',corePath:BASE+(hasSimd()?'tesseract-core-simd-lstm.wasm.js':'tesseract-core-lstm.wasm.js'),langPath:BASE.replace(/\/$/,''),cacheMethod:'none'});
@@ -879,7 +891,7 @@ async function ocrPageInfo(doc,pn){
   const cv=document.createElement('canvas');cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);
   await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
   const w=await ocrWorker(),r=await w.recognize(cv);
-  cv.width=cv.height=0;
+  cv.width=cv.height=0;ocrIdle();
   return ocrInfo(r.data.text);
 }
 async function repairBook(doc,paras,pg,pe,prog,stop){
@@ -968,8 +980,25 @@ async function openOrig(ctx){
 }
 $('#og1').onclick=()=>{const c=spotCtx();if(!c){alert('Scroll to some text first.');return}openOrig({i:c.i,needles:needlesFor(c)})};
 $('#lk2').onclick=()=>{if(!LK)return;const c=LK;getSelection().removeAllRanges();$('#lk').hidden=true;openOrig({i:c.i,needles:needlesFor(c)})};
+$('#lk3').onclick=()=>{
+  if(!LK)return;const w=LK.w;getSelection().removeAllRanges();$('#lk').hidden=true;
+  let n=0;B.paras.forEach(x=>{if(x.includes(w))n+=x.split(w).length-1});
+  if(!n){toast('That text was not found as one piece');return}
+  sheet('Remove this text?',para('\u201C'+(w.length>90?w.slice(0,90)+'\u2026':w)+'\u201D appears '+n+(n===1?' time':' times')+' in this book.'),
+    btn('Remove from this book',()=>removeText(w,false),'prim'),
+    btn('Remove here and from future imports',()=>removeText(w,true)),
+    btn('Cancel'));
+};
+function removeText(w,fut){
+  const f=frac(),tp=topP(),k=tp?+tp.dataset.i:null;
+  B.paras=B.paras.map(x=>x.includes(w)?x.split(w).join(' ').replace(/\s{2,}/g,' ').trim():x);
+  if(fut){S.strip=(S.strip?S.strip+'\n':'')+w;saveS()}
+  put(B);renderCh(cc,f,false);
+  if(k!=null){const el=bk.querySelector(`[data-i="${k}"]`);if(el)el.scrollIntoView({block:'start'})}
+  toast('Text removed');
+}
 $('#ogx').onclick=()=>{
-  hideEl($('#og'));if(PD){PD.destroy();PD=null}
+  hideEl($('#og'),()=>{const c=$('#ogc');c.width=c.height=0});if(PD){PD.destroy();PD=null}
   if(OG.dirty){OG.dirty=false;const tp=topP(),k=tp?+tp.dataset.i:null;renderCh(cc,0,false);if(k!=null){const el=bk.querySelector(`[data-i="${k}"]`);if(el)el.scrollIntoView({block:'start'})}}
 };
 $('#ogp').onclick=()=>{if(OG.pn>1)drawOrig(OG.pn-1,null)};
@@ -981,12 +1010,7 @@ if(window.visualViewport){
   const vv=visualViewport,fit=()=>{const sh=$('#sh');sh.style.top=vv.offsetTop+'px';sh.style.bottom='auto';sh.style.height=vv.height+'px'};
   vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);
 }
-function sizeApp(){
-  const st=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
-  let h=innerHeight;
-  if(st){const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),sh=innerWidth>innerHeight?b:a;if(sh>h&&sh-h<140)h=sh}
-  document.documentElement.style.setProperty('--app-h',h+'px');
-}
+function sizeApp(){document.documentElement.style.setProperty('--app-h',innerHeight+'px')}
 sizeApp();[300,1200].forEach(t=>setTimeout(sizeApp,t));
 addEventListener('resize',sizeApp);addEventListener('orientationchange',()=>setTimeout(sizeApp,250));
 async function checkUpdate(){
