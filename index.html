@@ -17,10 +17,9 @@
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:16px/1.35 -apple-system,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 [hidden]{display:none!important}
 :root{--sb:min(env(safe-area-inset-bottom,0px),34px);--tbp:max(calc(var(--sb) - 20px),4px)}
-#app{position:fixed;top:0;left:0;width:100%;height:var(--app-h,100%);transform:translateZ(0);overflow:hidden}
+#app{position:fixed;top:0;left:0;right:0;bottom:0;transform:translateZ(0);overflow:hidden}
 html,body{position:fixed;inset:0;width:100%;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #bk,.in,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-@supports (height:100dvh){html,body{height:100dvh}}
 #sbg{display:none;position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + 10px);background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none;z-index:200}
 html[data-light="1"] #sbg{display:block}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;transition:transform .12s ease,opacity .12s ease,background .18s ease}
@@ -145,7 +144,7 @@ textarea{height:130px;font:16px ui-monospace,monospace}
 <div id="sbg"></div>
 <div id="lib">
   <button id="up" hidden></button><span id="sp" hidden></span>
-  <div class="hd"><h1 id="h1">Your Library</h1><div class="hr"><button class="ib nm" id="nm2" aria-label="Switch night or day mode"></button><button class="ib" id="ngb" aria-label="New group"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v4M10 13h4"/></svg></button></div></div>
+  <div class="hd"><h1 id="h1">Your Library</h1><div class="hr"><button class="ib nm" id="nm2" aria-label="Switch night or day mode"></button><button class="ib" id="gearH" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="ib" id="ngb" aria-label="New group"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v4M10 13h4"/></svg></button></div></div>
   <div class="sub" id="sub"></div>
   <div id="chips"></div>
   <div id="fl"></div><div id="bl"></div>
@@ -174,7 +173,7 @@ textarea{height:130px;font:16px ui-monospace,monospace}
 <script src="pdf.min.js"></script>
 <script src="pdf.worker.min.js"></script>
 <script>
-const VERSION='2026-12-08b';
+const VERSION='2026-12-08c';
 const $=s=>document.querySelector(s);
 const FONTS={Georgia:'Georgia,serif',Palatino:'Palatino,"Palatino Linotype",serif','New York':'ui-serif,"New York",serif',Charter:'Charter,"Bitstream Charter",serif',Sans:'-apple-system,system-ui,sans-serif'};
 const THEMES={charcoal:['Charcoal','#121212','#e6e6e6'],black:['White on black','#000000','#e8e8e8'],soft:['Soft dark','#18181a','#d4d4d6'],white:['Black on white','#ffffff','#111111'],paper:['Off white','#f6f4ee','#2b2b2b'],sepia:['Sepia','#f4ecd8','#3b2f1e']};
@@ -709,7 +708,7 @@ function settingsSheet(){
     mk(I.refresh,'Check for updates','App version '+VERSION,checkUpdate),
     mk(I.gear,'Screen info','For troubleshooting how the app fits your phone',screenInfo));
 }
-$('#tabS').onclick=settingsSheet;
+$('#tabS').onclick=settingsSheet;$('#gearH').onclick=settingsSheet;
 $('#tabL').onclick=()=>{lf=null;render();$('#lib').scrollTo({top:0,behavior:'smooth'})};
 // typography panel
 const SL=[['fs','Text size',15,34,1,v=>v+' px'],['lh','Line spacing',1.2,2.3,.05,v=>(+v).toFixed(2)],['mx','Side margins',0,64,2,v=>v+' px'],['ps','Paragraph spacing',0,1.8,.1,v=>(+v).toFixed(1)+' em']];
@@ -1007,12 +1006,9 @@ $('#ogm').onclick=()=>{OG.zoom=Math.max(1,OG.zoom/1.4);drawOrig(OG.pn,OG.hits)};
 $('#ogz').onclick=()=>{OG.zoom=Math.min(4,OG.zoom*1.4);drawOrig(OG.pn,OG.hits)};
 
 if(window.visualViewport){
-  const vv=visualViewport,fit=()=>{const sh=$('#sh');sh.style.top=vv.offsetTop+'px';sh.style.bottom='auto';sh.style.height=vv.height+'px'};
+  const vv=visualViewport,fit=()=>{const sh=$('#sh');if(innerHeight-vv.height>120){sh.style.top=vv.offsetTop+'px';sh.style.bottom='auto';sh.style.height=vv.height+'px'}else{sh.style.top='';sh.style.bottom='';sh.style.height=''}};
   vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);
 }
-function sizeApp(){document.documentElement.style.setProperty('--app-h',innerHeight+'px')}
-sizeApp();[300,1200].forEach(t=>setTimeout(sizeApp,t));
-addEventListener('resize',sizeApp);addEventListener('orientationchange',()=>setTimeout(sizeApp,250));
 async function checkUpdate(){
   toast('Checking\u2026');
   try{
