@@ -155,6 +155,7 @@ textarea{height:130px;font:16px ui-monospace,monospace}
   <input id="file" type="file" accept="application/pdf,.pdf" multiple hidden>
   <input id="rfile" type="file" accept=".json,application/json" hidden>
   <input id="cfile" type="file" accept="image/*" hidden>
+  <input id="ufile" type="file" accept=".html,text/html" hidden>
   <div id="status"></div>
 </div>
 <div id="mp" hidden><button id="mpb"><div class="cv" id="mpc"></div><div class="tx"><b id="mpt"></b><small id="mps"></small></div></button><button id="mpr" aria-label="Continue reading"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></button><div class="mpl"><i id="mpp"></i></div></div>
@@ -177,7 +178,7 @@ textarea{height:130px;font:16px ui-monospace,monospace}
 <script src="pdf.min.js"></script>
 <script src="pdf.worker.min.js"></script>
 <script>
-const VERSION='2026-12-13b';
+const VERSION='2026-12-14a';
 const $=s=>document.querySelector(s);
 const FONTS={Georgia:'Georgia,serif',Palatino:'Palatino,"Palatino Linotype",serif','New York':'ui-serif,"New York",serif',Charter:'Charter,"Bitstream Charter",serif',Sans:'-apple-system,system-ui,sans-serif'};
 const THEMES={charcoal:['Charcoal','#121212','#e6e6e6'],black:['White on black','#000000','#e8e8e8'],soft:['Soft dark','#18181a','#d4d4d6'],white:['Black on white','#ffffff','#111111'],paper:['Off white','#f6f4ee','#2b2b2b'],sepia:['Sepia','#f4ecd8','#3b2f1e']};
@@ -777,6 +778,18 @@ let backDir='down';
   };
   sc.addEventListener('touchend',end,{passive:true});sc.addEventListener('touchcancel',end,{passive:true});
 }
+// update the app from a file saved on the phone, no GitHub needed
+async function sideload(file){
+  const text=await file.text(),v=(text.match(/const VERSION='([^']+)'/)||[])[1];
+  if(!v||!/id="app"/.test(text)||text.length<30000){alert('That does not look like a Reader update. Pick the index.html file from Claude.');return}
+  if(v<=VERSION){toast('That file is not newer than version '+VERSION);return}
+  try{
+    const c=await caches.open('reader-override');
+    await c.put('page',new Response(text,{headers:{'content-type':'text/html;charset=utf-8'}}));
+    toast('Updating to '+v);setTimeout(()=>location.reload(),900);
+  }catch(e){alert('Could not save the update on this phone.')}
+}
+$('#ufile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)sideload(f)};
 // settings tab
 function settingsSheet(){
   const mk=(ic,t,sub,f)=>{const b=document.createElement('button');b.className='sr2';b.innerHTML=ic+'<span><b></b><small></small></span>'+I.chevR;b.querySelector('b').textContent=t;b.querySelector('small').textContent=sub;b.onclick=()=>{closeSheet();f()};return b};
@@ -784,6 +797,7 @@ function settingsSheet(){
     mk(I.palette,'Colors and text','Night and day colors, font, size, spacing',()=>{const d=document.createElement('div');buildSet(d);sheet('Colors and text',d,btn('Done'))}),
     mk(I.upload,'Import and cleanup','Missing letter repair, phrases to remove',cleanupSheet),
     mk(I.save,'Backup and restore','Save your library to Files',backupSheet),
+    mk(I.upload,'Update from a file','Pick the new index.html from Files. No GitHub needed.',()=>$('#ufile').click()),
     mk(I.refresh,'Check for updates','App version '+VERSION,checkUpdate),
     mk(I.down,'Bottom bar position','Move the tab bar and reader icons lower or higher',barSheet),
     mk(I.phone,'Screen info','For troubleshooting how the app fits your phone',screenInfo),
