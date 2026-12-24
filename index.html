@@ -12,6 +12,7 @@
 <title>Reader</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
+<script>try{var u=localStorage.getItem("appicon");if(u){var l=document.querySelector("link[rel=apple-touch-icon]");if(l)l.setAttribute("href",u)}}catch(e){}</script>
 <style>
 :root{--bg:#121212;--fg:#ececec;--mut:#9a9a9f;--card:#1c1c1c;--line:#2a2a2a;--hi:#2a2a2a;--ac:#ececec;--bar:rgba(28,28,28,.9);box-sizing:border-box}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -118,6 +119,13 @@ textarea{height:130px;font:16px ui-monospace,monospace}
 .tabs2{display:flex;gap:8px;padding:6px 16px 10px}
 .tabs2 button{height:34px;padding:0 16px;border-radius:999px;background:var(--hi);font-size:14px;font-weight:600}.tabs2 .on{background:var(--ac);color:var(--on)}
 #cml{flex:1;overflow-y:auto;padding:0 8px calc(var(--sb) + 30px);position:relative}
+#ic{position:fixed;inset:0;z-index:19;background:var(--bg);display:flex;flex-direction:column;animation:up .34s cubic-bezier(.2,.8,.2,1)}
+#icb{flex:1;overflow:auto;padding:12px 28px calc(env(safe-area-inset-bottom,0px) + 24px);display:flex;flex-direction:column;align-items:center;gap:14px}
+#icp{width:200px;height:200px;border-radius:45px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.5);touch-action:none;background:#000;flex:none;margin-top:8px}
+#icc{width:200px;height:200px;display:block}
+#icb p{color:var(--mut);font-size:14.5px;line-height:1.45;text-align:center;margin:0;max-width:340px}
+#icb .sb{max-width:340px;margin-top:0}#icz{width:100%;max-width:340px;accent-color:var(--ac)}
+#ich{color:var(--fg)!important;text-align:left!important}
 .cr{display:flex;align-items:center;height:64px;border-radius:10px;transition:transform .22s cubic-bezier(.2,.8,.2,1),background .2s;position:relative}
 .cr.drag{transition:none;background:var(--hi);z-index:3;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .cn{width:38px;display:grid;place-items:center;color:var(--mut);font-size:14px}
@@ -171,6 +179,14 @@ textarea{height:130px;font:16px ui-monospace,monospace}
 <div id="cm" hidden><div class="oh"><button id="cmx" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ot">Chapters</div><button id="cme" class="txtb">Edit text</button></div><div class="tabs2"><button id="cmt1" class="on">Chapters</button><button id="cmt2">Bookmarks</button></div><div id="cml"></div></div>
 <div id="lk" class="pill" hidden><button id="lk1">Look up</button><button id="lk2">Original</button><button id="lk3">Remove</button></div>
 <div id="ed" class="pill" hidden><span>Editing chapters</span><button id="edx">Done</button></div>
+<div id="ic" hidden><div class="oh"><button id="icx" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ot">App icon</div><span style="width:44px"></span></div>
+<div id="icb"><div id="icp"><canvas id="icc" width="180" height="180"></canvas></div>
+<p id="ict">Choose a photo. Drag it to move it and use the slider to zoom. The square above is exactly how your icon will look.</p>
+<input id="icf" type="file" accept="image/*" hidden>
+<input id="icz" type="range" min="1" max="3" step="0.01" value="1" hidden>
+<button class="sb prim" id="icpick">Choose photo</button>
+<button class="sb prim" id="icuse" hidden>Use this icon</button>
+<p id="ich" hidden></p></div></div>
 <div id="sh" hidden><div id="shc"></div></div>
 
 </div>
@@ -178,7 +194,7 @@ textarea{height:130px;font:16px ui-monospace,monospace}
 <script src="pdf.min.js"></script>
 <script src="pdf.worker.min.js"></script>
 <script>
-const VERSION='2026-12-14a';
+const VERSION='2026-12-21a';
 const $=s=>document.querySelector(s);
 const FONTS={Georgia:'Georgia,serif',Palatino:'Palatino,"Palatino Linotype",serif','New York':'ui-serif,"New York",serif',Charter:'Charter,"Bitstream Charter",serif',Sans:'-apple-system,system-ui,sans-serif'};
 const THEMES={charcoal:['Charcoal','#121212','#e6e6e6'],black:['White on black','#000000','#e8e8e8'],soft:['Soft dark','#18181a','#d4d4d6'],white:['Black on white','#ffffff','#111111'],paper:['Off white','#f6f4ee','#2b2b2b'],sepia:['Sepia','#f4ecd8','#3b2f1e']};
@@ -188,7 +204,7 @@ let S={theme:'black',cbg:'#ffffff',cfg:'#111111',hy:'auto',se:'google',fs:19,lh:
 try{Object.assign(S,JSON.parse(localStorage.getItem('s2')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('s2',JSON.stringify(S))}catch(e){}};
 
-const I={"chevD": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg>", "chevR": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg>", "chevL": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"/></svg>", "list": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 6h13\"/><path d=\"M8 12h13\"/><path d=\"M8 18h13\"/><path d=\"M3 6h.01\"/><path d=\"M3 12h.01\"/><path d=\"M3 18h.01\"/></svg>", "bookmark": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\"/></svg>", "doc": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M8 13h8\"/><path d=\"M8 17h8\"/><path d=\"M8 9h2\"/></svg>", "aa": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m2.5 19 5.5-13 5.5 13\"/><path d=\"M4.4 14.6h7.2\"/><path d=\"M16 19v-4.3a2.7 2.7 0 0 1 5.4 0V19\"/><path d=\"M16 17h5.4\"/></svg>", "lib": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4v16\"/><path d=\"M8.5 7v13\"/><path d=\"M13 5v15\"/><path d=\"m16.6 6.2 3.9 13.8\"/></svg>", "plus": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/></svg>", "plus2": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>", "minus": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg>", "gear": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/></svg>", "grip": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 9h14\"/><path d=\"M5 15h14\"/></svg>", "folderPlus": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 10v6\"/><path d=\"M9 13h6\"/><path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z\"/></svg>", "x": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>", "book": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/></svg>", "palette": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"13.5\" cy=\"6.5\" r=\".6\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".6\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".6\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".6\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z\"/></svg>", "upload": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M12 3v12\"/></svg>", "save": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M12 15V3\"/></svg>", "refresh": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg>", "phone": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"3\"/><path d=\"M12 18h.01\"/></svg>", "down": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M3 15h18\"/></svg>", "bookmarkS": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\"/></svg>", "panelTop": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M3 9h18\"/></svg>"};
+const I={"chevD": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg>", "chevR": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg>", "chevL": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"/></svg>", "list": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 6h13\"/><path d=\"M8 12h13\"/><path d=\"M8 18h13\"/><path d=\"M3 6h.01\"/><path d=\"M3 12h.01\"/><path d=\"M3 18h.01\"/></svg>", "bookmark": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\"/></svg>", "doc": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M8 13h8\"/><path d=\"M8 17h8\"/><path d=\"M8 9h2\"/></svg>", "aa": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m2.5 19 5.5-13 5.5 13\"/><path d=\"M4.4 14.6h7.2\"/><path d=\"M16 19v-4.3a2.7 2.7 0 0 1 5.4 0V19\"/><path d=\"M16 17h5.4\"/></svg>", "lib": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4v16\"/><path d=\"M8.5 7v13\"/><path d=\"M13 5v15\"/><path d=\"m16.6 6.2 3.9 13.8\"/></svg>", "plus": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/></svg>", "plus2": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>", "minus": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg>", "gear": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/></svg>", "grip": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 9h14\"/><path d=\"M5 15h14\"/></svg>", "folderPlus": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 10v6\"/><path d=\"M9 13h6\"/><path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z\"/></svg>", "x": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>", "book": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/></svg>", "palette": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"13.5\" cy=\"6.5\" r=\".6\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".6\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".6\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".6\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z\"/></svg>", "upload": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M12 3v12\"/></svg>", "save": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M12 15V3\"/></svg>", "refresh": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg>", "phone": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"3\"/><path d=\"M12 18h.01\"/></svg>", "down": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M3 15h18\"/></svg>", "bookmarkS": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\"/></svg>", "panelTop": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M3 9h18\"/></svg>", "image": "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21\"/></svg>"};
 const ICON={night:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>',day:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'};
 if(!S.night){
   S.night={bg:'#121212',fg:'#e6e6e6'};S.day={bg:'#ffffff',fg:'#111111'};S.mode='night';
@@ -233,17 +249,41 @@ function ask(title,val,ok,label='Save'){const i=document.createElement('input');
 function toast(t){const d=document.createElement('div');d.id='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 
 // import
-function toLines(items){
-  const rows=[],hs=[];
+// Page furniture (headers, footers, side text, watermarks) is found from where text sits on the page, not from what it says.
+function pieces(items){
+  const o=[];
   for(const it of items){
     if(!it.str)continue;
-    const x=it.transform[4],y=it.transform[5],h=it.height||Math.abs(it.transform[3])||10;
-    if(it.str.trim().length>1)hs.push(h);
-    let r=rows.find(r=>Math.abs(r.y-y)<3);
-    if(!r){r={y,p:[]};rows.push(r)}
-    r.p.push([x,it.str,it.width,h]);
+    const t=it.transform;
+    if(Math.abs(t[1])>.1*Math.max(Math.abs(t[0]),.001))continue;   // sideways or diagonal text is never body text
+    o.push([t[4],it.str,it.width,it.height||Math.abs(t[3])||10,t[5]]);
   }
-  rows.sort((a,b)=>b.y-a.y);
+  return o;
+}
+function buildRows(pcs){
+  const rows=[];
+  for(const q of pcs){
+    let r=rows.find(r=>Math.abs(r.y-q[4])<3);
+    if(!r){r={y:q[4],p:[]};rows.push(r)}
+    r.p.push([q[0],q[1],q[2],q[3]]);
+  }
+  rows.sort((a,b)=>b.y-a.y);return rows;
+}
+const medOf=a=>{a=a.slice().sort((x,y)=>x-y);return a[Math.floor(a.length/2)]};
+function pageStats(raw){
+  const rowsP=raw.map(buildRows),all=[];
+  rowsP.forEach(rs=>rs.forEach(r=>{r.x0=Math.min(...r.p.map(q=>q[0]));r.x1=Math.max(...r.p.map(q=>q[0]+q[2]));r.wd=r.x1-r.x0;all.push(r)}));
+  if(all.length<60||raw.length<3)return null;
+  const ws=all.map(r=>r.wd).sort((a,b)=>a-b),w90=ws[Math.floor(ws.length*.9)];
+  if(!(w90>100))return null;
+  const long=r=>r.wd>=w90*.5,lg=all.filter(long);
+  const tops=[],bots=[],gaps=[];
+  rowsP.forEach(rs=>{const l=rs.filter(long);if(l.length>=5){tops.push(l[0].y);bots.push(l[l.length-1].y)}for(let k=1;k<rs.length;k++){const g=rs[k-1].y-rs[k].y;if(g>2&&g<60)gaps.push(g)}});
+  if(tops.length<3||gaps.length<20)return null;
+  return {L:medOf(lg.map(r=>r.x0)),R:medOf(lg.map(r=>r.x1)),T:medOf(tops),B:medOf(bots),ls:medOf(gaps),size:medOf(lg.map(r=>medOf(r.p.map(q=>q[3]))))};
+}
+function rowsToLines(rows){
+  const hs=[];rows.forEach(r=>r.p.forEach(e=>{if(e[1].trim().length>1)hs.push(e[3])}));
   hs.sort((a,b)=>a-b);const med=hs[Math.floor(hs.length/2)]||10;
   rows.forEach(r=>{
     for(const e of r.p.slice()){
@@ -264,10 +304,29 @@ function toLines(items){
       if(end!==null&&x-end>1.5&&!s.endsWith(' ')&&!t.startsWith(' '))s+=' ';
       s+=t;end=x+w;
     }
-    return s.replace(/\s+/g,' ').trim();
-  }).filter(Boolean);
+    const hh=r.p.map(e=>e[3]);
+    return {t:s.replace(/\s+/g,' ').trim(),y:r.y,x0:r.p.length?r.p[0][0]:0,x1:r.p.reduce((m,e)=>Math.max(m,e[0]+e[2]),0),h:hh.length?medOf(hh):10};
+  }).filter(r=>r.t);
 }
-function clean(pages){
+function clean(rowsP,st){
+  let P=null;
+  if(st){
+    const k0=l=>l.toLowerCase().replace(/[^a-z\s]+/g,'#').replace(/\s+/g,' ').trim(),cnt={};
+    rowsP.forEach(rs=>new Set(rs.slice(0,4).concat(rs.slice(-4)).map(r=>k0(r.t))).forEach(k=>cnt[k]=(cnt[k]||0)+1));
+    let drop=0,total=0;
+    const kept=rowsP.map(rs=>rs.filter(r=>{
+      total++;
+      const above=r.y>st.T+.65*st.ls,below=r.y<st.B-.65*st.ls;
+      if(!above&&!below)return true;
+      const shortRow=(r.x1-r.x0)<(st.R-st.L)*.65,small=r.h<st.size*.92,heading=HEAD.test(r.t.trim())&&(cnt[k0(r.t)]||0)<3;
+      if((shortRow||small)&&!heading){drop++;return false}
+      return true;
+    }));
+    if(drop<=total*.09)P=kept;
+  }
+  return cleanText((P||rowsP).map(rs=>rs.map(r=>r.t)));
+}
+function cleanText(pages){
   const n=pages.length,cnt={},seen=new Set();
   const key=l=>l.toLowerCase().replace(/[^a-z\s]+/g,'#').replace(/\s+/g,' ').trim(),dom=/\b[a-z0-9-]+\.(com|org|net|info|edu|co\.uk)\b/i;
   pages.forEach(p=>new Set([...p.slice(0,4),...p.slice(-4)].map(key)).forEach(k=>cnt[k]=(cnt[k]||0)+1));
@@ -306,17 +365,20 @@ function reflow(L){
   return [paras,pgs,pge];
 }
 async function extractBook(pdf,label){
-  const pages=[];
+  const raw=[];
   for(let i=1;i<=pdf.numPages;i++){
     $('#status').textContent=`${label}: page ${i} of ${pdf.numPages}`;
     const p=await pdf.getPage(i);
-    pages.push(toLines((await p.getTextContent()).items));
+    raw.push(pieces((await p.getTextContent()).items));
     if(i%20===0)await new Promise(r=>setTimeout(r));
   }
-  const lines=clean(pages),chars=lines.map(x=>x[0]).join('').length;
+  const st=pageStats(raw);
+  const pages=raw.map(pc=>rowsToLines(buildRows(st?pc.filter(q=>q[0]+q[2]>=st.L-20&&q[0]<=st.R+20):pc)));
+  const lines=clean(pages,st),chars=lines.map(x=>x[0]).join('').length;
   if(chars/pdf.numPages<25)return null;
   const rf=reflow(lines),mode=S.imp||'list';
   let paras=rf[0],fx=1;
+  stripPageNums(paras,5);
   if(mode==='list'){paras=fixAll(paras)[0];fx=window.LIG?1:0}
   else{
     paras=paras.map(x=>x.replace(/[\uFB00-\uFB06]/g,c=>LGM[c]));
@@ -384,6 +446,23 @@ function fixLig(t){
 }
 function fixAll(paras){let n=0;const out=paras.map(x=>{const r=fixLig(x);n+=r[1];return r[0]});return[out,n]}
 
+function stripPageNums(paras,minN){
+  const re=/(?<=[A-Za-z][.!?,;:\u201D"\u2019')]?)(\d{1,4})(?=\s+[A-Za-z\u201C"\u2018'(]|\s*$)|(?<=[.!?\u201D"\u2019]\s+)(\d{1,4})(?=\s+[A-Z\u201C"\u2018])|^(\d{1,4})(?=\s+[A-Z\u201C"\u2018])/g;
+  const hits=[];
+  paras.forEach((p,i)=>{for(const m of p.matchAll(re))hits.push({i,idx:m.index,len:m[0].length,v:+m[0]})});
+  if(hits.length<(minN||5))return 0;
+  let ok=0;for(let k=1;k<hits.length;k++){const d=hits[k].v-hits[k-1].v;if(d>=0&&d<=4)ok++}
+  if(ok/(hits.length-1)<0.8)return 0;
+  const by={};hits.forEach(h=>(by[h.i]=by[h.i]||[]).push(h));
+  for(const i in by){let p=paras[i];by[i].sort((a,b)=>b.idx-a.idx).forEach(h=>{p=p.slice(0,h.idx)+p.slice(h.idx+h.len)});paras[i]=p.replace(/\s{2,}/g,' ').trim()}
+  return hits.length;
+}
+async function stripNumsBook(b){
+  const copy=[...b.paras],n=stripPageNums(copy,2);
+  if(!n){alert('No page numbers stuck in the text were found in this book.');return}
+  if(!confirm('Remove '+n+' page numbers that sit in the middle of the text?'))return;
+  b.paras=copy;await put(b);render();toast('Removed '+n+' page numbers');
+}
 // chapters
 const NUM='\\d+|[ivxlc]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty';
 const HEAD=new RegExp('^((chapter|part|book|act)\\s+('+NUM+')\\b.{0,45}|(prologue|epilogue|interlude|prelude|preface|introduction|afterword)(\\s*[:.\\-–].{0,40})?)$|^\\d{1,3}\\s*[.:-]\\s+\\S.{0,45}$','i');
@@ -496,6 +575,7 @@ function bookMenu(b){
     btn('Move to folder',()=>moveSheet(b)),
     btn(b.cover?'Change cover image':'Add cover image',()=>{COVB=b;$('#cfile').click()}),
     btn('Repair letters with OCR',()=>ocrBookMenu(b)),
+    btn('Remove page numbers in the text',()=>stripNumsBook(b)),
     btn('Clean again from saved PDF',()=>recleanBook(b)),
     btn('Delete',()=>{if(confirm('Delete this book and its saved original PDF?'))tx('readwrite',s=>s.delete(b.id)).then(()=>txp('readwrite',s=>s.delete(b.id))).catch(()=>{}).then(showLib)},'danger'),
     btn('Cancel'));
@@ -790,6 +870,62 @@ async function sideload(file){
   }catch(e){alert('Could not save the update on this phone.')}
 }
 $('#ufile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)sideload(f)};
+// app icon maker: iPhone fixes the Home Screen icon when an app is added, so the icon is made here and the app is added again
+const IC={img:null,z:1,ox:0,oy:0};
+function icDraw(){
+  const c=$('#icc'),x=c.getContext('2d'),N=180;x.fillStyle='#000';x.fillRect(0,0,N,N);
+  const im=IC.img;if(!im)return;
+  const base=Math.max(N/im.width,N/im.height)*IC.z,dw=im.width*base,dh=im.height*base;
+  IC.ox=Math.max(-(dw-N)/2,Math.min((dw-N)/2,IC.ox));IC.oy=Math.max(-(dh-N)/2,Math.min((dh-N)/2,IC.oy));
+  x.imageSmoothingQuality='high';x.drawImage(im,(N-dw)/2+IC.ox,(N-dh)/2+IC.oy,dw,dh);
+}
+async function icLoad(file){
+  let src,w,h;
+  try{src=await createImageBitmap(file);w=src.width;h=src.height}
+  catch(e){src=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(file)});w=src.naturalWidth;h=src.naturalHeight}
+  const k=Math.min(1,1024/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+  cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);if(src.close)src.close();
+  IC.img=cv;IC.z=1;IC.ox=IC.oy=0;$('#icz').value=1;$('#icz').hidden=false;$('#icuse').hidden=false;$('#icpick').textContent='Choose a different photo';$('#ich').hidden=true;icDraw();
+}
+function openIc(){$('#ic').hidden=false}
+$('#icx').onclick=()=>hideEl($('#ic'));
+$('#icpick').onclick=()=>$('#icf').click();
+$('#icf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{await icLoad(f)}catch(x){alert('Could not read that photo.')}};
+$('#icz').oninput=e=>{IC.z=+e.target.value;icDraw()};
+{
+  let d=null;const p=$('#icp');
+  p.addEventListener('pointerdown',e=>{if(!IC.img)return;d={x:e.clientX,y:e.clientY,ox:IC.ox,oy:IC.oy};try{p.setPointerCapture(e.pointerId)}catch(x){}});
+  p.addEventListener('pointermove',e=>{if(!d)return;const k=180/200;IC.ox=d.ox+(e.clientX-d.x)*k;IC.oy=d.oy+(e.clientY-d.y)*k;icDraw()});
+  const up=()=>{d=null};p.addEventListener('pointerup',up);p.addEventListener('pointercancel',up);
+}
+function setIconLink(url){
+  document.querySelectorAll('link[rel=apple-touch-icon]').forEach(l=>l.remove());
+  const l=document.createElement('link');l.rel='apple-touch-icon';l.setAttribute('sizes','180x180');l.href=url;document.head.appendChild(l);
+}
+$('#icuse').onclick=()=>{
+  const url=$('#icc').toDataURL('image/png');
+  try{localStorage.setItem('appicon',url)}catch(e){}
+  setIconLink(url);
+  const st=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  const h=$('#ich');h.hidden=false;
+  h.textContent=st?'Saved. But iPhone only reads the icon when an app is added to the Home Screen, so open this same icon maker in Safari (Settings, then App icon) and add the app from there.':'Done. Now tap the Share button in Safari, choose Add to Home Screen, and check that the picture shown is your icon. Then delete the old icon, open the new one, and restore your backup in Settings.';
+  h.scrollIntoView({block:'center',behavior:'smooth'});
+};
+function appIconSheet(){
+  const url=location.origin+location.pathname.replace(/index\.html$/,'');
+  const box=document.createElement('input');box.className='in';box.readOnly=true;box.value=url;box.style.cssText='margin:6px 0 4px;font-size:14px';
+  sheet('App icon',
+    para('iPhone locks the Home Screen icon when an app is added, so an app cannot change its own icon. To get a new one you make it in Safari and add the app again. Your books are stored inside the old icon, so save a backup first.'),
+    btn('1. Save a backup',exportAll),
+    para('2. Open Safari and go to this address:'),
+    box,
+    btn('Copy address',async()=>{try{await navigator.clipboard.writeText(url);toast('Address copied')}catch(e){box.select();toast('Select and copy the address')}}),
+    para('3. In Safari, tap the gear at the top, then App icon, then Open the icon maker. Choose your photo, then tap Share and Add to Home Screen.'),
+    para('4. Delete the old icon and open the new one. In Settings, tap Backup and restore, then Restore from a backup file.'),
+    btn('Open the icon maker',()=>openIc(),'prim'),
+    btn('Close'));
+}
+if(/[?&]icon(=|&|$)/.test(location.search)||location.hash==='#icon')openIc();
 // settings tab
 function settingsSheet(){
   const mk=(ic,t,sub,f)=>{const b=document.createElement('button');b.className='sr2';b.innerHTML=ic+'<span><b></b><small></small></span>'+I.chevR;b.querySelector('b').textContent=t;b.querySelector('small').textContent=sub;b.onclick=()=>{closeSheet();f()};return b};
@@ -798,6 +934,7 @@ function settingsSheet(){
     mk(I.upload,'Import and cleanup','Missing letter repair, phrases to remove',cleanupSheet),
     mk(I.save,'Backup and restore','Save your library to Files',backupSheet),
     mk(I.upload,'Update from a file','Pick the new index.html from Files. No GitHub needed.',()=>$('#ufile').click()),
+    mk(I.image,'App icon','Change the Home Screen icon with a photo',appIconSheet),
     mk(I.refresh,'Check for updates','App version '+VERSION,checkUpdate),
     mk(I.down,'Bottom bar position','Move the tab bar and reader icons lower or higher',barSheet),
     mk(I.phone,'Screen info','For troubleshooting how the app fits your phone',screenInfo),
